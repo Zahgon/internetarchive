@@ -56,7 +56,7 @@ class Account:
 
     def _get_api_base_url(self) -> str:
         """Dynamically construct the API base URL using the session's host."""
-        return f'https://{self.session.host}{self.API_BASE_URL}'  # type: ignore[attr-defined]
+        pass
 
     def _post_api_request(
         self,

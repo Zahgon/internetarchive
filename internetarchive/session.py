@@ -166,25 +166,6 @@ class ArchiveSession(requests.sessions.Session):
         # its "_original", producing infinite mutual recursion the first time a socket is used.
         global _SOCKET_ALREADY_PATCHED
         if not _SOCKET_ALREADY_PATCHED:
-            def instrumented_connect(sock, address):
-                # _ORIGINAL_SOCKET_CONNECT is the real unpatched method, captured at
-                # module import time.  Calling it directly (not via self) guarantees
-                # we never end up calling the patched version accidentally.
-                result = _ORIGINAL_SOCKET_CONNECT(sock, address)
-                try:
-                    src_ip, src_port = sock.getsockname()
-                    dst_ip, dst_port = address
-                    _active_session_local.info = {
-                        'src': f"{src_ip}:{src_port}",
-                        'dst': f"{dst_ip}:{dst_port}",
-                        'src_ip': src_ip,
-                        'src_port': src_port,
-                        'dst_ip': dst_ip,
-                        'dst_port': dst_port,
-                    }
-                except Exception:
-                    _active_session_local.info = {}
-                return result
             socket.socket.connect = instrumented_connect  # type: ignore[method-assign]
             _SOCKET_ALREADY_PATCHED = True
 
@@ -208,15 +189,7 @@ class ArchiveSession(requests.sessions.Session):
 
     def _get_user_agent_string(self) -> str:
         """Generate a User-Agent string to be sent with every request."""
-        uname = platform.uname()
-        try:
-            lang = locale.getlocale()[0][:2]  # type: ignore
-        except Exception:
-            lang = ''
-        py_version = '{}.{}.{}'.format(*sys.version_info)
-        return (f'internetarchive/{__version__} '
-                f'({uname[0]} {uname[-1]}; N; {lang}; {self.access_key}) '
-                f'Python/{py_version}')
+        pass
 
     def rebuild_auth(self, prepared_request, response):
         """Rebuild authentication for redirects, except for archive.org URLs.
@@ -229,10 +202,7 @@ class ArchiveSession(requests.sessions.Session):
         :param prepared_request: The redirected request being prepared.
         :param response: The response that triggered the redirect.
         """
-        u = urlparse(prepared_request.url)
-        if u.netloc.endswith('archive.org'):
-            return
-        super().rebuild_auth(prepared_request, response)
+        pass
 
     def mount_http_adapter(self, protocol: str | None = None, max_retries: int | None = None,
                            status_forcelist: list | None = None, host: str | None = None) -> None:
@@ -290,27 +260,7 @@ class ArchiveSession(requests.sessions.Session):
 
         :param logger_name: The name of the logger.
         """
-        _log_level = {
-            'CRITICAL': 50,
-            'ERROR': 40,
-            'WARNING': 30,
-            'INFO': 20,
-            'DEBUG': 10,
-            'NOTSET': 0,
-        }
-
-        log_format = '%(asctime)s - %(name)s - %(levelname)s - %(message)s'
-
-        _log = logging.getLogger(logger_name)
-        _log.setLevel(logging.DEBUG)
-
-        fh = logging.FileHandler(path, encoding='utf-8')
-        fh.setLevel(_log_level[log_level])
-
-        formatter = logging.Formatter(log_format)
-        fh.setFormatter(formatter)
-
-        _log.addHandler(fh)
+        pass
 
     def set_stream_logger(
         self,
@@ -324,27 +274,7 @@ class ArchiveSession(requests.sessions.Session):
 
         :param logger_name: The name of the logger.
         """
-        _log_level = {
-            'CRITICAL': 50,
-            'ERROR': 40,
-            'WARNING': 30,
-            'INFO': 20,
-            'DEBUG': 10,
-            'NOTSET': 0,
-        }
-
-        log_format = '%(asctime)s - %(name)s - %(levelname)s - %(message)s'
-
-        _log = logging.getLogger(logger_name)
-        _log.setLevel(logging.DEBUG)
-
-        sh = logging.StreamHandler(stream=sys.stdout)
-        sh.setLevel(_log_level[log_level])
-
-        formatter = logging.Formatter(log_format)
-        sh.setFormatter(formatter)
-
-        _log.addHandler(sh)
+        pass
 
     def whoami(self) -> str:
         """Return the logged-in user email address.
@@ -566,10 +496,7 @@ class ArchiveSession(requests.sessions.Session):
 
         :returns: An iterable of completed CatalogTasks.
         """
-        params = params or {}
-        params.update({'identifier': identifier, 'catalog': 0, 'summary': 0, 'history': 1})
-        c = catalog.Catalog(self, request_kwargs)
-        yield from c.iter_tasks(params)
+        pass
 
     def iter_catalog(self,
                      identifier: str | None = None,
@@ -589,10 +516,7 @@ class ArchiveSession(requests.sessions.Session):
 
         :returns: An iterable of queued or running CatalogTasks.
         """
-        params = params or {}
-        params.update({'identifier': identifier, 'catalog': 1, 'summary': 0, 'history': 0})
-        c = catalog.Catalog(self, request_kwargs)
-        yield from c.iter_tasks(params)
+        pass
 
     def get_tasks_summary(self, identifier: str = "",
                           params: dict | None = None,
@@ -612,7 +536,7 @@ class ArchiveSession(requests.sessions.Session):
 
         :returns: Counts of catalog tasks meeting all criteria.
         """
-        return catalog.Catalog(self, request_kwargs).get_summary(identifier=identifier, params=params)
+        pass
 
     def get_tasks(self, identifier: str = "",
                   params: dict | None = None,
@@ -659,10 +583,7 @@ class ArchiveSession(requests.sessions.Session):
 
         :returns: A set of all queued or running tasks.
         """
-        params = params or {}
-        _params = {'submitter': self.user_email, 'catalog': 1, 'history': 0, 'summary': 0}
-        params.update(_params)
-        return self.get_tasks(params=params, request_kwargs=request_kwargs)
+        pass
 
     def get_task_log(self,
                      task_id: str | int,

@@ -198,14 +198,7 @@ def suppress_keyboard_interrupt_message() -> None:
     exception messages, and exit with status code 130.
 
     """
-    old_excepthook = sys.excepthook
-
-    def new_hook(type, value, traceback):
-        if type is KeyboardInterrupt:
-            sys.exit(130)
-        old_excepthook(type, value, traceback)
-
-    sys.excepthook = new_hook
+    pass
 
 
 class IterableToFileAdapter:
@@ -402,8 +395,7 @@ def recursive_file_count_and_size(files, item=None, checksum=False):
 
 def recursive_file_count(*args, **kwargs):
     """Like `recursive_file_count_and_size`, but returns only the file count."""
-    total_files, _ = recursive_file_count_and_size(*args, **kwargs)
-    return total_files
+    pass
 
 
 def is_dir(obj) -> bool:
@@ -763,10 +755,7 @@ def sanitize_filepath(filepath: str, avoid_colon: bool = False) -> str:
     :returns: The sanitized file path with the filename portion percent-encoded
               as needed.
     """
-    parent_dir = os.path.dirname(filepath)
-    filename = os.path.basename(filepath)
-    sanitized_filename = sanitize_filename(filename, avoid_colon)
-    return os.path.join(parent_dir, sanitized_filename)
+    pass
 
 
 def sanitize_filename(name: str, avoid_colon: bool = False) -> str:
@@ -802,18 +791,7 @@ def unsanitize_filename(name: str) -> str:
     :param name: Sanitized filename string with ``%XX`` encodings.
     :returns: Original filename with all ``%XX`` sequences decoded.
     """
-    if '%' in name:
-        if re.search(r'%[0-9A-Fa-f]{2}', name):
-            warnings.warn(
-                "Filename contains percent-encoded sequences that will be decoded.",
-                UserWarning,
-                stacklevel=2
-            )
-    def decode_match(match):
-        hex_value = match.group(1)
-        return chr(int(hex_value, 16))
-
-    return re.sub(r'%([0-9A-Fa-f]{2})', decode_match, name)
+    pass
 
 
 def sanitize_filename_windows(name: str) -> str:
@@ -854,7 +832,5 @@ def sanitize_filename_posix(name: str, avoid_colon: bool = False) -> str:
 
     pattern = f'[{re.escape(chars_to_encode)}]'
 
-    def encode_char(match):
-        return f'%{ord(match.group()):02X}'
 
     return re.sub(pattern, encode_char, name)

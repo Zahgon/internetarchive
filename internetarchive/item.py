@@ -239,14 +239,11 @@ class Item(BaseItem):
 
         def _make_tab_URL(self, tab: str) -> None:
             """Make URLs for the separate tabs of Collections details page."""
-            self._make_URL(tab, self.details + f'&tab={tab}')  # type: ignore
+            pass
 
         DEFAULT_URL_FORMAT = ('{0.session.protocol}//{0.session.host}'
                               '/{path}/{0.identifier}')
 
-        def _make_URL(self, path: str, url_format: str = DEFAULT_URL_FORMAT) -> None:
-            setattr(self, path, url_format.format(self._itm_obj, path=path))
-            self._paths.append(path)
 
         def __str__(self) -> str:
             return f'URLs ({", ".join(self._paths)}) for {self._itm_obj.identifier}'
@@ -273,11 +270,7 @@ class Item(BaseItem):
         :return: `True` if identifier is available, or `False` if it is
                  not available.
         """
-        url = f'{self.session.protocol}//{self.session.host}/services/check_identifier.php'
-        params = {'output': 'json', 'identifier': self.identifier}
-        response = self.session.get(url, params=params)
-        availability = response.json()['code']
-        return availability == 'available'
+        pass
 
     def get_task_summary(
         self,
@@ -290,7 +283,7 @@ class Item(BaseItem):
 
         :returns: A summary of the item's pending tasks.
         """
-        return self.session.get_tasks_summary(self.identifier, params, request_kwargs)
+        pass
 
     def no_tasks_pending(
         self,
@@ -303,7 +296,7 @@ class Item(BaseItem):
 
         :returns: `True` if no tasks are pending, otherwise `False`.
         """
-        return all(x == 0 for x in self.get_task_summary(params, request_kwargs).values())
+        pass
 
     def get_all_item_tasks(
         self,
@@ -322,9 +315,7 @@ class Item(BaseItem):
 
         :returns: A list of all tasks for the item, pending and complete.
         """
-        params = params or {}
-        params.update({'catalog': 1, 'history': 1})
-        return self.session.get_tasks(self.identifier, params, request_kwargs)
+        pass
 
     def get_history(
         self,
@@ -337,7 +328,7 @@ class Item(BaseItem):
 
         :returns: A list of completed catalog tasks for the item.
         """
-        return list(self.session.iter_history(self.identifier, params, request_kwargs))
+        pass
 
     def get_catalog(
         self,
@@ -350,7 +341,7 @@ class Item(BaseItem):
 
         :returns: A list of pending catalog tasks for the item.
         """
-        return list(self.session.iter_catalog(self.identifier, params, request_kwargs))
+        pass
 
     def derive(self,
                priority: int = 0,
@@ -381,23 +372,7 @@ class Item(BaseItem):
 
         :returns: :class:`requests.Response`
         """
-        data = data or {}
-
-        if remove_derived is not None:
-            if not data.get('args'):
-                data['args'] = {'remove_derived': remove_derived}
-            else:
-                data['args'].update({'remove_derived': remove_derived})
-
-        r = self.session.submit_task(self.identifier,
-                                     'derive.php',
-                                     priority=priority,
-                                     data=data,
-                                     headers=headers,
-                                     reduced_priority=reduced_priority,
-                                     request_kwargs=request_kwargs)
-        r.raise_for_status()
-        return r
+        pass
 
     def fixer(self,
               ops: list | str | None = None,
@@ -426,24 +401,7 @@ class Item(BaseItem):
 
         :returns: :class:`requests.Response`
         """
-        data = data or {}
-
-        ops = ops or ['noop']
-        if not isinstance(ops, (list, tuple, set)):
-            ops = [ops]
-        data['args'] = data.get('args') or {}
-        for op in ops:
-            data['args'][op] = '1'
-
-        r = self.session.submit_task(self.identifier,
-                                     'fixer.php',
-                                     priority=priority,
-                                     data=data,
-                                     headers=headers,
-                                     reduced_priority=reduced_priority,
-                                     request_kwargs=request_kwargs)
-        r.raise_for_status()
-        return r
+        pass
 
     def undark(self,
                comment: str,
@@ -471,15 +429,7 @@ class Item(BaseItem):
 
         :returns: :class:`requests.Response`
         """
-        r = self.session.submit_task(self.identifier,
-                                     'make_undark.php',
-                                     comment=comment,
-                                     priority=priority,
-                                     data=data,
-                                     reduced_priority=reduced_priority,
-                                     request_kwargs=request_kwargs)
-        r.raise_for_status()
-        return r
+        pass
 
     # TODO: dark and undark have different order for data and reduced_pripoity
     def dark(self,
@@ -508,15 +458,7 @@ class Item(BaseItem):
 
         :returns: :class:`requests.Response`
         """
-        r = self.session.submit_task(self.identifier,
-                                     'make_dark.php',
-                                     comment=comment,
-                                     priority=priority,
-                                     data=data,
-                                     reduced_priority=reduced_priority,
-                                     request_kwargs=request_kwargs)
-        r.raise_for_status()
-        return r
+        pass
 
     def get_review(self) -> Response:
         """Get review written by the current user for this item.
@@ -1603,12 +1545,4 @@ class Collection(Item):
         self._make_search('subcollections',
                           f'{deflt_srh} AND mediatype:collection')
 
-    def _do_search(self, name: str, query: str):
-        rtn = self.searches.setdefault(
-            name, self.session.search_items(query, fields=['identifier']))
-        if not hasattr(self, f'{name}_count'):
-            setattr(self, f'{name}_count', self.searches[name].num_found)
-        return rtn.iter_as_items()
 
-    def _make_search(self, name: str, query: str):
-        setattr(self, name, lambda: self._do_search(name, query))

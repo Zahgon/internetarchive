@@ -61,10 +61,7 @@ def validate_config_path(path):
     Returns:
         str: Validated path to the configuration file.
     """
-    if "configure" not in sys.argv:  # Support for adding config to specific file
-        file_check = argparse.FileType("r")
-        file_check(path)
-    return path
+    pass
 
 
 def main():

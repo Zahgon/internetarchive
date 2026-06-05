@@ -128,162 +128,17 @@ class Search:
     def __iter__(self):
         return self.iter_as_results()
 
-    def _advanced_search(self):
-        # Always return identifier.
-        if 'identifier' not in self.fields:
-            self.fields.append('identifier')
-        for k, v in enumerate(self.fields):
-            self.params[f'fl[{k}]'] = v
 
-        for i, field in enumerate(self.sorts):
-            self.params[f'sort[{i}]'] = field
 
-        self.params['output'] = 'json'
 
-        r = self.session.get(self.search_url,
-                             params=self.params,
-                             auth=self.auth,
-                             **self.request_kwargs)
-        j = r.json()
-        num_found = int(j.get('response', {}).get('numFound', 0))
-        if not self._num_found:
-            self._num_found = num_found
-        if j.get('error'):
-            yield j
-        yield from j.get('response', {}).get('docs', [])
-
-    def _scrape(self):
-        if self.fields:
-            self.params['fields'] = ','.join(self.fields)
-        if self.sorts:
-            self.params['sorts'] = ','.join(self.sorts)
-        i = 0
-        num_found = None
-        while True:
-            r = self.session.post(self.scrape_url,
-                                  params=self.params,
-                                  auth=self.auth,
-                                  **self.request_kwargs)
-            j = r.json()
-            if j.get('error'):
-                yield j
-            if not num_found:
-                num_found = int(j.get('total') or '0')
-            if not self._num_found:
-                self._num_found = num_found
-            self._handle_scrape_error(j)
-
-            self.params['cursor'] = j.get('cursor')
-            for item in j['items']:
-                i += 1
-                yield item
-            if 'cursor' not in j:
-                if i != num_found:
-                    raise ReadTimeout('The server failed to return results in the'
-                                      f' allotted amount of time for {r.request.url}')
-                break
-
-    def _full_text_search(self):
-        d = {
-            'q': self.query,
-            'size': '10000',
-            'from': '0',
-            'scroll': 'true',
-        }
-
-        if 'scope' in self.params:
-            d['scope'] = self.params['scope']
-
-        if 'size' in self.params:
-            d['scroll'] = False
-            d['size'] = self.params['size']
-
-        while True:
-            r = self.session.post(self.fts_url,
-                                  json=d,
-                                  auth=self.auth,
-                                  **self.request_kwargs)
-            j = r.json()
-            scroll_id = j.get('_scroll_id')
-            hits = j.get('hits', {}).get('hits')
-            if not hits:
-                return
-            yield from hits
-            if not hits or d['scroll'] is False:
-                break
-            d['scroll_id'] = scroll_id
-
-    def _make_results_generator(self):
-        if self.fts:
-            return self._full_text_search()
-        if 'user_aggs' in self.params:
-            return self._user_aggs()
-        elif 'page' in self.params:
-            return self._advanced_search()
-        else:
-            return self._scrape()
 
     def _user_aggs(self):
         """Experimental support for user aggregations.
         """
-        del self.params['count']  # advanced search will error if this param is present!
-        self.params['page'] = '1'
-        self.params['rows'] = '1'
-        self.params['output'] = 'json'
-        r = self.session.get(self.search_url,
-                             params=self.params,
-                             auth=self.auth,
-                             **self.request_kwargs)
-        j = r.json()
-        if j.get('error'):
-            yield j
-        for agg in j.get('response', {}).get('aggregations', {}).items():
-            yield {agg[0]: agg[1]}
+        pass
 
-    @property
-    def num_found(self):
-        if not self._num_found:
-            if not self.fts and 'page' in self.params:
-                p = self.params.copy()
-                p['output'] = 'json'
-                r = self.session.get(self.search_url,
-                                     params=p,
-                                     auth=self.auth,
-                                     **self.request_kwargs)
-                j = r.json()
-                num_found = int(j.get('response', {}).get('numFound', 0))
-                if not self._num_found:
-                    self._num_found = num_found
-            elif not self.fts:
-                p = self.params.copy()
-                p['total_only'] = 'true'
-                r = self.session.post(self.scrape_url,
-                                      params=p,
-                                      auth=self.auth,
-                                      **self.request_kwargs)
-                j = r.json()
-                self._handle_scrape_error(j)
-                self._num_found = j.get('total')
-            else:
-                self.params['q'] = self.query
-                r = self.session.get(self.fts_url,
-                                     params=self.params,
-                                     auth=self.auth,
-                                     **self.request_kwargs)
-                j = r.json()
-                self._num_found = j.get('hits', {}).get('total')
-        return self._num_found
 
-    def _handle_scrape_error(self, j):
-        if 'error' in j:
-            if all(s in j['error'].lower() for s in ['invalid', 'secret']):
-                if not j['error'].endswith('.'):
-                    j['error'] += '.'
-                raise ValueError(f"{j['error']} Try running 'ia configure' and retrying.")
-            raise ValueError(j.get('error'))
 
-    def _get_item_from_search_result(self, search_result):
-        return self.session.get_item(search_result['identifier'])
 
     def iter_as_results(self):
         """Iterate over search results as raw result dicts.
@@ -296,7 +151,7 @@ class Search:
             >>> for result in search.iter_as_results():
             ...     print(result['identifier'])
         """
-        return SearchIterator(self, self._make_results_generator())
+        pass
 
     def iter_as_items(self):
         """Iterate over search results as :class:`Item` objects.
@@ -312,8 +167,7 @@ class Search:
             >>> for item in search.iter_as_items():
             ...     print(item.metadata.get('title'))
         """
-        _map = map(self._get_item_from_search_result, self._make_results_generator())
-        return SearchIterator(self, _map)
+        pass
 
     def __len__(self):
         return self.num_found

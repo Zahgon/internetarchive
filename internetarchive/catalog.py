@@ -41,13 +41,6 @@ from internetarchive.utils import json
 log = getLogger(__name__)
 
 
-def sort_by_date(task_dict: CatalogTask) -> datetime:
-    if task_dict.category == 'summary':  # type: ignore
-        return datetime.now()
-    try:
-        return datetime.strptime(task_dict['submittime'], '%Y-%m-%d %H:%M:%S.%f')
-    except Exception:
-        return datetime.strptime(task_dict['submittime'], '%Y-%m-%d %H:%M:%S')
 
 
 class Catalog:
@@ -105,16 +98,7 @@ class Catalog:
 
         :returns: the total counts of catalog tasks meeting all criteria
         """
-        params = params or {}
-        if identifier:
-            params['identifier'] = identifier
-        params.update({'summary': 1, 'history': 0, 'catalog': 0})
-        r = self.make_tasks_request(params)
-        j = r.json()
-        if j.get('success') is True:
-            return j['value']['summary']
-        else:
-            return j
+        pass
 
     def make_tasks_request(self, params: Mapping | None) -> Response:
         """Make a GET request to the
@@ -150,17 +134,7 @@ class Catalog:
 
         :returns: collections.Iterable[CatalogTask]
         """
-        params = params or {}
-        while True:
-            r = self.make_tasks_request(params)
-            j = r.json()
-            for row in j.get('value', {}).get('catalog', []):
-                yield CatalogTask(row, self)
-            for row in j.get('value', {}).get('history', []):
-                yield CatalogTask(row, self)
-            if not j.get('value', {}).get('cursor'):
-                break
-            params['cursor'] = j['value']['cursor']
+        pass
 
     def get_rate_limit(self, cmd: str = 'derive.php') -> dict:
         """Get the current rate limit status for a task command.
@@ -301,11 +275,7 @@ class CatalogTask:
         :returns: The task log as a string.
 
         """
-        task_id = self.task_id  # type: ignore
-        if task_id is None:
-            raise ValueError('task_id is None')
-        return self.get_task_log(task_id, self.session,
-                                 request_kwargs=self.request_kwargs)
+        pass
 
     @staticmethod
     def get_task_log(

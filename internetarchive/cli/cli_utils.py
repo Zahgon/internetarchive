@@ -59,9 +59,6 @@ def get_args_dict(args: list[str],
     return metadata
 
 
-def convert_str_list_to_unicode(str_list: list[bytes]):
-    encoding = sys.getfilesystemencoding()
-    return [b.decode(encoding) for b in str_list]
 
 
 def validate_identifier(identifier):
@@ -74,13 +71,7 @@ def validate_identifier(identifier):
 
 def flatten_list(lst):
     """Flatten a list if it contains lists."""
-    result = []
-    for item in lst:
-        if isinstance(item, Iterable) and not isinstance(item, str):
-            result.extend(flatten_list(item))  # Recursively flatten
-        else:
-            result.append(item)  # Just append the item if it's not a list
-    return result
+    pass
 
 
 class FlattenListAction(argparse.Action):

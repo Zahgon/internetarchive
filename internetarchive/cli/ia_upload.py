@@ -188,11 +188,6 @@ def check_if_file_arg_required(args, parser):
         parser.error("You must specify a file to upload.")
 
 
-def validate_file(arg):
-    if os.path.exists(arg) or arg == "-":
-        return arg
-    else:
-        raise argparse.ArgumentTypeError(f"'{arg}' is not a valid file or directory")
 
 
 def main(args, parser): # noqa: PLR0912,C901

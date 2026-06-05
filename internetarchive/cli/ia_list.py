@@ -79,11 +79,7 @@ def prepare_columns(columns):
     Returns:
         str: Validated list of columns
     """
-    if columns:
-        if not isinstance(columns, list):
-            columns = [columns]
-        return list(chain.from_iterable([c.split(",") for c in columns]))
-    return None
+    pass
 
 
 def setup_columns(args, files):
